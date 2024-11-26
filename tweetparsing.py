@@ -33,9 +33,10 @@ for index, row in df.iterrows():
     for word in triggers.keys():
         if word.casefold() in [x.casefold() for x in row['text'].split(' ')]:
             score += triggers[word]
-    perc = (score/total)*100
-    csv_dict['score'].append(perc)
-    csv_dict['date'].append(row['date'])
+    perc = round((score/total)*100, 2)
+    if perc>0:
+        csv_dict['score'].append(perc)
+        csv_dict['date'].append(row['date'])
 
 dfinal = pd.DataFrame(csv_dict).sort_values(by='date')
 dfinal.to_csv('scored_sorted.csv', index=False)
