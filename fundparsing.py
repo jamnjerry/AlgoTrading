@@ -33,7 +33,9 @@ class Analysis():
         print(len(self.x), len(self.y))
         coefficients = np.polyfit(self.x, self.y, 1)  # 1 is the degree of the polynomial (linear)
         slope, intercept = coefficients
-        line = slope * self.x + intercept
+        line = f"{slope}x + {intercept}"
+        self.fund_dict['linregfc'].append(line)
+        self.fund_dict['linregslope'].append(slope)
 
         print('LINE', line, 'SLOPE', slope)
         # plt.scatter(self.x, self.y, color='blue', label='Data Points')  # Scatter plot
@@ -64,7 +66,7 @@ class Analysis():
 
     def parsing(self):
         for stock in self.defense_stocks.keys():
-            self.fund_dict = {'entry': [], 'exit': [], 'plpercent': [], 'linregfc': [], 'liregslope': [], 'score': []}
+            self.fund_dict = {'entry': [], 'exit': [], 'plpercent': [], 'linregfc': [], 'linregslope': [], 'score': []}
             for index, row in self.defense_stocks_df.iterrows():
                 self.y = 0
                 self.x = row['score']
@@ -101,8 +103,11 @@ class Analysis():
                     print("STATS", self.current_px, self.entry_px)
                 else:
                     pass
-            self.linreg()
+                self.linreg()
+            dfinal = pd.DataFrame(self.fund_dict)
+            dfinal.to_csv('testdoc.csv', index=True)
             break
+        
 #pl = current - old /old
 
 Analysis().parsing()
