@@ -67,46 +67,49 @@ class Analysis():
     def parsing(self):
         for stock in self.defense_stocks.keys():
             self.fund_dict = {'entry': [], 'exit': [], 'plpercent': [], 'linregfc': [], 'linregslope': [], 'score': []}
-            for index, row in self.defense_stocks_df.iterrows():
-                self.y = 0
-                self.x = row['score']
-                self.fund_dict['score'].append(row['score'])
-                entry_time = dt.datetime.strptime( row['date'], self.format_string)
-                final_exit = entry_time + dt.timedelta(weeks=4)
-                ticker = yfn.Ticker(self.defense_stocks[stock])
-                entry_history = ticker.history(start=entry_time, end=final_exit, interval='1d')
-                self.entry_px = entry_history['Open'][0]
-                self.current_level =  entry_history['Open'][0]
-                self.fund_dict['entry'].append(self.entry_px)
-                # status = 'O'
-                self.start = True
-                self.plfinal = 0
-                for index, row in entry_history.iterrows():
-                    if self.start == True:
-                        # if status == 'O':
-                        self.current_px = row['Close']
-                        pl = (( self.current_px - self.current_level)/self.current_level)*100
-                        # status = 'C'
-                        self.check(pl)
-                        # if status == 'C':
-                        #     self.current_px = row['Open']
-                        #     pl = ((self.current_px - self.current_level)/self.current_level)*100
-                        #     status = 'O'
-                        #     self.check(pl)
+            try:
+                for index, row in self.defense_stocks_df.iterrows():
+                    self.y = 0
+                    self.x = row['score']
+                    self.fund_dict['score'].append(row['score'])
+                    entry_time = dt.datetime.strptime( row['date'], self.format_string)
+                    final_exit = entry_time + dt.timedelta(weeks=4)
+                    ticker = yfn.Ticker(self.defense_stocks[stock])
+                    entry_history = ticker.history(start=entry_time, end=final_exit, interval='1d')
+                    self.entry_px = entry_history['Open'][0]
+                    self.current_level =  entry_history['Open'][0]
+                    self.fund_dict['entry'].append(self.entry_px)
+                    # status = 'O'
+                    self.start = True
+                    self.plfinal = 0
+                    for index, row in entry_history.iterrows():
+                        if self.start == True:
+                            # if status == 'O':
+                            self.current_px = row['Close']
+                            pl = (( self.current_px - self.current_level)/self.current_level)*100
+                            # status = 'C'
+                            self.check(pl)
+                            # if status == 'C':
+                            #     self.current_px = row['Open']
+                            #     pl = ((self.current_px - self.current_level)/self.current_level)*100
+                            #     status = 'O'
+                            #     self.check(pl)
+                        else:
+                            break
+                    if self.plfinal == 0:
+                        self.fund_dict['exit'].append(self.current_px)
+                        plfinal = (( self.current_px - self.entry_px)/self.entry_px)*100
+                        self.fund_dict['plpercent'].append(plfinal)
+                        print("DONE", plfinal, self.fund_dict['plpercent'])
+                        print("STATS", self.current_px, self.entry_px)
                     else:
-                        break
-                if self.plfinal == 0:
-                    self.fund_dict['exit'].append(self.current_px)
-                    plfinal = (( self.current_px - self.entry_px)/self.entry_px)*100
-                    self.fund_dict['plpercent'].append(plfinal)
-                    print("DONE", plfinal, self.fund_dict['plpercent'])
-                    print("STATS", self.current_px, self.entry_px)
-                else:
-                    pass
-                self.linreg()
+                        pass
+                    self.linreg()
+            except Exception as e:
+                self.fund_dict['entry'] = 'Data may be wissing for these dates'
             dfinal = pd.DataFrame(self.fund_dict)
-            dfinal.to_csv('testdoc.csv', index=True)
-            break
+            name = stock + '_data.csv'
+            dfinal.to_csv(name, index=True)
         
 #pl = current - old /old
 
