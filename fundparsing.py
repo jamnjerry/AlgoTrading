@@ -3,6 +3,7 @@ import matplotlib as plt
 import pandas as pd
 import datetime as dt
 import numpy as np
+from transformers import pipeline
 
 class Analysis():
     defense_stocks = {
@@ -17,11 +18,13 @@ class Analysis():
         "SAIC": "SAIC",
         "AeroVironment": "AVAV"
     }
-    csv = 'scored_sorted.csv'
+    sort_csv = 'scored_sorted.csv'
+    original_csv = 'tweets_01-08-2021.csv'
 
-    defense_stocks_df = pd.read_csv(csv)
+    defense_stocks_df = pd.read_csv(sort_csv)
+    original_df = pd.read_csv(original_csv)
 
-    
+    classifier = pipeline('sentiment-analysis')
 
 
     format_string = '%Y-%m-%d %H:%M:%S'
@@ -66,9 +69,11 @@ class Analysis():
 
     def parsing(self):
         for stock in self.defense_stocks.keys():
-            self.fund_dict = {'entry': [], 'exit': [], 'plpercent': [], 'linregfc': [], 'linregslope': [], 'score': []}
+            self.fund_dict = {'entry': [], 'exit': [], 'plpercent': [], 'linregfc': [], 'linregslope': [], 'score': [], 'sentiment': []}
             try:
                 for index, row in self.defense_stocks_df.iterrows():
+                    sentiment = self.classifier(self.original_df.loc[self.original_df['date'] == row['date'], 'text'].values[0])
+                    self.fund_dict['sentiment'].append(sentiment)
                     self.y = 0
                     self.x = row['score']
                     self.fund_dict['score'].append(row['score'])
