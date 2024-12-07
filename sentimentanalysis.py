@@ -20,12 +20,12 @@ class Analysis():
     possent = 0.345
 
     def start(self):
-        for stock in self.defense_stocks.keys():
-            file = stock + '_data.csv'
+        for self.stock in self.defense_stocks.keys():
+            file = self.stock + '_data.csv'
             self.df = pd.read_csv(file)
             self.probfunc()
-            print(stock)
-        self.condprob()
+            print(self.stock)
+            self.condprob()
     
     def probfunc(self):
         self.probdict = {'P(-|p)': 0, 'P(-|n)': 0, 'P(-|o)': 0, 'P(+|p)': 0, 'P(+|n)': 0, 'P(+|o)': 0, 'PO': 0, 'NO': 0, 'OO': 0}
@@ -52,7 +52,7 @@ class Analysis():
         print(self.probdict)
     
     def condprob(self):
-        self.condprobdict = {'P(-|p)':0, 'P(-|n)':0, 'P(-|o)':0, 'P(+|p)':0, 'P(+|n)':0, 'P(+|o)':0}
+        self.condprobdict = {'P(-|p)':[], 'P(-|n)':[], 'P(-|o)':[], 'P(+|p)':[], 'P(+|n)':[], 'P(+|o)':[]}
         for key in self.condprobdict.keys():
             print(key.split('|')[1][0])
             if key.split('|')[1][0] == 'p':
@@ -60,7 +60,9 @@ class Analysis():
             elif key.split('|')[1][0] == 'n':
                 condprob = (self.probdict[key]/1459)/self.negsent
             self.condprobdict[key].append(condprob)
-        print(self.condprobdict)
+        df = pd.DataFrame(self.condprobdict)
+        name = self.stock + '_CondProb.csv'
+        df.to_csv(name, index=False)
 
 # you have intersections, now do conditional probabilities
     
