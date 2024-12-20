@@ -1,7 +1,10 @@
 import pandas as pd
 
+#Initialising dataframe of trumpm tweets
 tweets = 'tweets_01-08-2021.csv'
 df = pd.read_csv(tweets)
+
+#Initialising dictionary of trigger words
 triggers = {
     'iran': 8,           # Iran's regional activities, nuclear ambitions, and ties with groups like Hamas impact U.S. allies and influence Middle Eastern stability.
     'east': 4,           # General term; relevance varies widely depending on context (e.g., East Asia, Eastern Europe).
@@ -25,19 +28,32 @@ triggers = {
     'terrorists': 5      # Similar importance as "terrorist."
 }
 
-total = 141
+#Initialising total of values in trigger dictionary
+total = sum(triggers.values())
+
+#Initialising dictionary that will  become final csv
 csv_dict = {'score':[], 'date':[]}
+
+#For loop itering through tweets
 for index, row in df.iterrows():
-    
+
+    #Initializing individual scores
     score = 0
+
+    #Ittering through trigger words
     for word in triggers.keys():
-        if word.casefold() in [x.casefold() for x in row['text'].split(' ')]:
-            score += triggers[word]
+        tweet = [x.casefold() for x in row['text'].split(' ')]
+        #Adding associated score to score variable based on the amount of time it appears
+        if word.casefold() in tweet:
+            score += triggers[word] * tweet.count(word.casefold())
+    #calculating percentages
     perc = round((score/total)*100, 2)
     if perc>0:
+        #adding scores with data of tweet associated to dictionary that will become csv
         csv_dict['score'].append(perc)
         csv_dict['date'].append(row['date'])
 
+#sorts csv by data and saves it in "scored_scorted.csv"
 dfinal = pd.DataFrame(csv_dict).sort_values(by='date')
 dfinal.to_csv('scored_sorted.csv', index=False)
 
