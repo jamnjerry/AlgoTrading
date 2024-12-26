@@ -11,7 +11,7 @@ This project analyzes Trump’s tweets for specific geopolitical and policy-rela
 
 ### **1. Trigger Word Analysis Script**
 
-**File:** `trigger_word_analysis.py`
+**File:** `tweetparsing.py`
 
 #### Purpose
 
@@ -36,7 +36,7 @@ This project analyzes Trump’s tweets for specific geopolitical and policy-rela
 
 ### **2. Sentiment Analysis Script**
 
-**File:** `sentiment_analysis.py`
+**File:** `fundparsing.py`
 
 #### Purpose
 
@@ -54,7 +54,7 @@ This project analyzes Trump’s tweets for specific geopolitical and policy-rela
 
 ### **3. Conditional Probability Script**
 
-**File:** `conditional_probability.py`
+**File:** `sentimentanalysis.py`
 
 #### Purpose
 
@@ -70,7 +70,7 @@ This project analyzes Trump’s tweets for specific geopolitical and policy-rela
 
 ### **4. Linear Regression Analysis Script**
 
-**File:** `linear_regression_analysis.py`
+**File:** `fundmodeling.py`
 
 #### Purpose
 
@@ -88,13 +88,13 @@ This project analyzes Trump’s tweets for specific geopolitical and policy-rela
 ## Workflow
 
 1. **Trigger Word Scoring**:
-   - Run `trigger_word_analysis.py` to score tweets and output `scored_sorted.csv`.
+   - Run `tweetparsing.py` to score tweets and output `scored_sorted.csv`.
 2. **Sentiment Analysis & Stock Data Collection**:
-   - Execute `sentiment_analysis.py` to generate stock-specific data files.
+   - Execute `fundparsing.py` to generate stock-specific data files.
 3. **Conditional Probability Calculation**:
-   - Use `conditional_probability.py` to compute probabilities for stock movement based on sentiment.
+   - Use `sentimentanalysis.py` to compute probabilities for stock movement based on sentiment.
 4. **Linear Regression Analysis**:
-   - Visualize relationships between tweet scores and stock performance using `linear_regression_analysis.py`.
+   - Visualize relationships between tweet scores and stock performance using `fundmodeling.py`.
 
 ---
 
