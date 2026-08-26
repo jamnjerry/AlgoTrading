@@ -6,7 +6,8 @@ from dotenv import load_dotenv
 
 @dataclass
 class Config:
-    data_path: Path
+    tweet_data_path: Path
+    stock_data_path: Path
     model_output_path: Path
     log_level: str
     test_size: float
@@ -22,7 +23,8 @@ def load_config(env_path: Path = Path(".env")) -> Config:
         raise FileNotFoundError(f"Environment file not found: {env_path}")
 
     return Config(
-        data_path=Path(os.getenv("DATA_PATH", "data/raw")),
+        tweet_data_path=Path(os.getenv("TWEET_DATA_PATH", "data/raw/raw_tweets.csv")),
+        stock_data_path=Path(os.getenv("STOCK_DATA_PATH", "data/raw/raw_stock.csv")),
         model_output_path=Path(os.getenv("MODEL_OUTPUT_PATH", "models/trained")),
         log_level=os.getenv("LOG_LEVEL", "INFO"),
         test_size=float(os.getenv("TEST_SIZE", "0.2")),
