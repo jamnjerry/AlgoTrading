@@ -1,7 +1,8 @@
 import pandas as pd
+from config import config
 
 #Initialising dataframe of trumpm tweets
-tweets = 'tweets_01-08-2021.csv'
+tweets = config.Config.tweet_data_path
 df = pd.read_csv(tweets)
 
 #Initialising dictionary of trigger words
