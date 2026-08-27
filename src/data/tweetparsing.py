@@ -10,34 +10,21 @@ from config import config
 class TweetIngestion:
     Config: config
     raw_path = str(config.load_config().tweet_data_path)
+    parsed_path = str(config.load_config().tweet_parsed_path)
     raw_df = pd.read_csv(raw_path, skipinitialspace=True)
 
     def load_tweets(self):
+        # take tweets, remove everything except the text and date columns, and return a dataframe
+        self.raw_df = self.raw_df[['date', 'text']]
+
+        #get dates from 2025-08-01 to 2026-01-01
+        self.parsed_df = self.raw_df[(self.raw_df['date'] >= '2025-08-01') & (self.raw_df['date'] <= '2026-01-01')]
+        self.parsed_df.to_csv(self.parsed_path, index=False)
+
+        return self.parsed_df
         
-        return self.raw_df
-    # #Initialising dictionary of trigger words
-    # triggers = {
-    #     'iran': 8,           # Iran's regional activities, nuclear ambitions, and ties with groups like Hamas impact U.S. allies and influence Middle Eastern stability.
-    #     'east': 4,           # General term; relevance varies widely depending on context (e.g., East Asia, Eastern Europe).
-    #     'afghanistan': 6,    # Continued humanitarian concerns and instability since U.S. withdrawal remain moderate in U.S. policy.
-    #     'syria': 5,          # Syria's influence has waned slightly but still involves U.S. interests, especially regarding Russian presence.
-    #     'tehran': 7,         # Tehran is specifically relevant due to nuclear talks, regional conflicts, and recent attacks impacting allies.
-    #     'north korea': 7,    # Ongoing nuclear threat and weapons testing provoke consistent, moderate U.S. attention.
-    #     'china': 9,          # China's economic and military rise, especially in the Indo-Pacific, is a top priority for U.S. policy.
-    #     'russia': 9,         # Ongoing tensions, the Ukraine war, and regional influence make Russia a high-priority issue.
-    #     'ukraine': 10,       # Central in U.S.-Russia relations, with significant military and financial support given by the U.S.
-    #     'NATO': 8,           # Key for American alliances in response to Russian threats and global defense posturing.
-    #     'nuclear': 10,       # Nuclear issues across multiple nations (e.g., Iran, North Korea) are top priorities due to security implications.
-    #     'israel': 8,         # U.S.-Israel relations are critically important, especially with recent conflicts involving Hamas and Hezbollah.
-    #     'palestines': 7,     # Palestinian issues have heightened in importance due to recent regional violence and humanitarian concerns.
-    #     'missile': 6,        # Missile technology remains significant in defense, particularly regarding hypersonic developments by adversaries.
-    #     'missiles': 6,       # Plural form with similar relevance to "missile."
-    #     'war': 8,            # General concept, highly relevant due to conflicts in Ukraine, the Middle East, and potential East Asia escalations.
-    #     'warheads': 7,       # Relevant to nuclear policy and deterrence, particularly in discussions around North Korea, Iran, and arms control.
-    #     'terror': 6,         # Remains relevant with emerging and persistent threats, though focus has shifted to state-level threats.
-    #     'terrorist': 5,      # Generalized term; more specific threats are prioritized.
-    #     'terrorists': 5      # Similar importance as "terrorist."
-    # }
+        
+        
 
     # #Initialising total of values in trigger dictionary
     # total = sum(triggers.values())
