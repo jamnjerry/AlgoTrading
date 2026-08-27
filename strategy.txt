@@ -1,14 +1,12 @@
 Model
 
 Methodology
-Grab tweets from 2025-08-01 to 2026-01-01
+Grab tweets from 2025-08-01 to 2026-01-01*
 Grab spx 10 day ema from 2025-08-01 to 2026-01-01
 Grab beta from a general baskets of Companies from 2025-08-01 to 2026-01-01
 
-Find the most used words in the tweets.
 
-Create word-beta-company (x-y-z) matrix based on the most used words in the tweets
-and other trigger words ( non inclusive provided already)
+Create word-beta-company (x-y-z) matrix based on the trigger words ( non inclusive provided already)
 
 
 Model knn algorithm to visualize the closest cluster of probabilities and their features 

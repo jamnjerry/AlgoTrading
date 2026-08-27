@@ -14,6 +14,7 @@ load_dotenv(dotenv_path=env_path)
 @dataclass
 class BacktestConfig:
     tweet_data_path = Path(os.getenv("TWEET_DATA_PATH", "data/raw/raw_tweets.csv"))
+    tweet_parsed_path = Path(os.getenv("TWEET_PARSED_PATH", "data/processed/parsed_tweets.csv"))
     stock_data_path = Path(os.getenv("STOCK_DATA_PATH", "data/raw/raw_stock.csv"))
     model_output_path = Path(os.getenv("MODEL_OUTPUT_PATH", "models/trained"))
     log_level = os.getenv("LOG_LEVEL", "INFO")
