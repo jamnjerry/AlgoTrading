@@ -1,0 +1,50 @@
+Model
+
+Methodology
+Grab tweets from 2025-08-01 to 2026-01-01
+Grab spx 10 day ema from 2025-08-01 to 2026-01-01
+Grab beta from a general baskets of Companies from 2025-08-01 to 2026-01-01
+
+Find the most used words in the tweets.
+
+Create word-beta-company (x-y-z) matrix based on the most used words in the tweets
+and other trigger words ( non inclusive provided already)
+
+
+Model knn algorithm to visualize the closest cluster of probabilities and their features 
+in a 3d matrix based words scraped
+(beta->companies involved)
+
+Model knn ema vs key words to figure out probabilities of going up or down
+
+Execution
+
+Feed in a tweet.
+Scrape key words from tweet.
+
+Feed words into spx knn
+get direction of trade
+
+Feed key words into company knn Model
+Get list of probabilities (beta, company)
+
+Primary Deliniation
+negative, positive and neutral beta
+separate results into negative, positive and neutral
+Pair together istances with the closest absolute beta value.
+Leave neutrals out.
+Take top 5 pairings based on absolute value put in one dictionary (rare pairings)
+
+
+Secondary Industry
+Look at probability difference in pairings and adjust order amount and leverage for risk
+
+Create Special Order Basket (SOB)
+Aim for a probability higher than 40% and as close to a net 0 beta
+
+Create general order basket (GOB) with a mix of highest probabilities 
+(minimum probability of 60%) at a set beta of 2
+
+Send both baskets to the live market on a market order 
+with a 80/20 split between GOB and SOB and a take profit of 30% and stop loss of 10%
+
