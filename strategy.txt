@@ -3,7 +3,7 @@ Model
 Methodology
 Grab tweets from 2025-08-01 to 2026-01-01*
 Grab spx 10 day ema from 2025-08-01 to 2026-01-01*
-Grab industry, beta and ema from a general baskets of Companies from 2025-08-01 to 2026-01-01
+Grab industry, beta and ema from a general baskets of Companies from 2025-08-01 to 2026-01-01*
 
 
 Create word-industry-company (x-y-z) matrix based on the trigger words ( non inclusive provided already)
