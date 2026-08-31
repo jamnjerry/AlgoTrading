@@ -21,14 +21,14 @@ class StockIngestion:
             
             if 'sector' in yf.Ticker(stock).info.keys():
                 sector = yf.Ticker(stock).info['sector']
-                stock_data = yf.Ticker(stock).history(start=self.Config.start_date, end=self.Config.end_date)
-                stock_data['sector'] = sector
-                stock_data['ema_10'] = stock_data['Close'].ewm(span=10, adjust=False).mean()
+                self.stock_data = yf.Ticker(stock).history(start=self.Config.start_date, end=self.Config.end_date)
+                self.stock_data['sector'] = sector
+                self.stock_data['ema_10'] = self.stock_data['Close'].ewm(span=10, adjust=False).mean()
             else:
-                stock_data['sector'] = "Special"
+                self.stock_data['sector'] = "Special"
                 print(f"Sector information not available for {stock}. Skipping.")
                 continue
-            stock_data.to_csv(f"{self.processed_path}/{stock}_ema.csv")
-            print(stock_data)
+            self.stock_data.to_csv(f"{self.processed_path}/{stock}_ema.csv")
+            return self.stock_data
 
 

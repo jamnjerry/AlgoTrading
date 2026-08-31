@@ -8,7 +8,7 @@ sys.path.append(str(ROOT_DIR / "src"))
 from src.config.config import load_config
 from src.data.tweetparsing import TweetIngestion
 from src.data.spxparsing import SPXIngestion
-from src.data.stockparsing import StockIngestion
+from src.data.dataingestion import DataIngestion
 # from src.features.feature_engineering import FeatureEngineer
 # from src.ml.model_trainer import ModelTrainer
 # from src.strategies.signal_generator import SignalGenerator
@@ -21,14 +21,8 @@ from src.data.stockparsing import StockIngestion
 def main() -> None:
     config = load_config(ROOT_DIR / ".env", classification="backtest")
 
-    tweetingestion = TweetIngestion(config)
-    tweets = tweetingestion.load_tweets()
-
-    spxingestion = SPXIngestion(config)
-    spx_ema= spxingestion.load_spx_data()
-
-    stockingestion = StockIngestion(config)
-    betas = stockingestion.load_stock_data()
+    dataingestion = DataIngestion(config)
+    print(dataingestion.load_tweets())
 
     # logger = configure_logger(config)
     # logger.info("Starting MemeCoinTrading application")
