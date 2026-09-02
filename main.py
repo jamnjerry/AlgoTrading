@@ -1,13 +1,12 @@
 from pathlib import Path
 import sys
 from dataclasses import dataclass
+import pandas as pd
 
 ROOT_DIR = Path(__file__).resolve().parent
 sys.path.append(str(ROOT_DIR / "src"))
 
 from src.config.config import load_config
-from src.data.tweetparsing import TweetIngestion
-from src.data.spxparsing import SPXIngestion
 from src.data.dataingestion import DataIngestion
 # from src.features.feature_engineering import FeatureEngineer
 # from src.ml.model_trainer import ModelTrainer
@@ -21,14 +20,18 @@ from src.data.dataingestion import DataIngestion
 def main() -> None:
     config = load_config(ROOT_DIR / ".env", classification="backtest")
 
-    dataingestion = DataIngestion(config)
-    print(dataingestion.load_tweets())
 
     # logger = configure_logger(config)
     # logger.info("Starting MemeCoinTrading application")
 
-    # ingestion = DataIngestion(config)
-    # data = ingestion.load_dataset("pepe")
+    dataingestion = DataIngestion(config)
+    # print(config.spy)
+    spy = pd.read_csv(config.spy)
+    for ticker in spy["Ticker"]:
+        dataingestion.load_stock_data(ticker)
+    # spx = dataingestion.load_spx_data()
+    # tweet_data = dataingestion.load_tweets()
+
 
     # engineer = FeatureEngineer(config)
     # features, labels = engineer.fit_transform(data)

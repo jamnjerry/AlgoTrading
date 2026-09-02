@@ -2,7 +2,7 @@ import yfinance as yf
 import sys
 from dataclasses import dataclass
 import pandas as pd
-from transformers import pipeline
+import datetime as dt
 from transformers import AutoTokenizer
 from transformers import AutoModelForSequenceClassification
 from scipy.special import softmax
@@ -19,10 +19,12 @@ class DataIngestion:
     processed_path = str(config.load_config().stock_data_path)
     raw_path = str(config.load_config().tweet_data_path)
     parsed_path = str(config.load_config().tweet_parsed_path)
+    # model_data_path = str(config.load_config().model_data_path)
     raw_df = pd.read_csv(raw_path, skipinitialspace=True)
     MODEL = f'cardiffnlp/twitter-roberta-base-sentiment-latest'
     sentiment_analyzer = AutoModelForSequenceClassification.from_pretrained(MODEL)
     tokenizer = AutoTokenizer.from_pretrained(MODEL)
+    
 
 
     def load_tweets(self):
@@ -39,7 +41,7 @@ class DataIngestion:
         with open("triggers.txt", "r", encoding="utf-8") as file:
             triggers = file.readlines()
             for row in self.raw_df.itertuples(index=False):
-                date = row[0]
+                date = " ".join(row[0].split("T"))
                 text = row[1]
                 new_text = []
                 for t in text.split(" "):
@@ -71,15 +73,15 @@ class DataIngestion:
                 dates.append(date)
                 trigger_list.append(used_triggers)
 
+
                 
-        self.parsed_df = {'date':dates, 'sentiment': sentiments, 'triggers': trigger_list}
-        self.parsed_df = pd.DataFrame(self.parsed_df)
+        self.parsed_df = {'Date':dates, 'sentiment': sentiments, 'triggers': trigger_list}
+        self.parsed_df = pd.DataFrame(self.parsed_df).groupby('Date').agg(list).reset_index()
         print(self.parsed_df)
 
-                
         self.parsed_df.to_csv(self.parsed_path, index=False)
 
-        return self.parsed_df.head(20)
+        return self.parsed_df
 
     def load_spx_data(self):
             # Download S&P 500 data from Yahoo Finance
@@ -93,30 +95,26 @@ class DataIngestion:
     
             return spx_data
 
-    def load_stock_data(self):
-        for stock in self.spy['Ticker']:
-            print(f"Loading data for {stock}")
-            
-            
-            if 'sector' in yf.Ticker(stock).info.keys():
-                sector = yf.Ticker(stock).info['sector']
-                self.stock_data = yf.Ticker(stock).history(start=self.Config.start_date, end=self.Config.end_date)
-                self.stock_data['sector'] = sector
-                self.stock_data['ema_10'] = self.stock_data['Close'].ewm(span=10, adjust=False).mean()
-            else:
-                self.stock_data['sector'] = "Special"
-                print(f"Sector information not available for {stock}. Skipping.")
-                continue
-            self.stock_data.to_csv(f"{self.processed_path}/{stock}_ema.csv")
-            return self.stock_data
+    def load_stock_data(self, stock):
+        print(f"Loading data for {stock}")
+        self.stock_data = yf.Ticker(stock).history(start=self.Config.start_date, end=self.Config.end_date)
+        self.stock_data.reset_index(inplace=True)
+        self.stock_data["Date"] = pd.to_datetime(self.stock_data["Date"], utc=True).dt.normalize()
         
-    def load_model_data(self):
-        tweets = self.load_tweets()
-        spx_ema = self.load_spx_data()
-        stock_ema = self.load_stock_data()
+        if 'sector' in yf.Ticker(stock).info.keys():
+            sector = yf.Ticker(stock).info['sector']
+            self.stock_data['sector'] = sector
+            self.stock_data['ema_10'] = self.stock_data['Close'].ewm(span=10, adjust=False).mean()
+        else:
+            self.stock_data['sector'] = "Special"
+            print(f"Sector information not available for {stock}. Skipping.")
 
+        tweets = pd.read_csv(config.load_config().tweet_parsed_path)
+        tweets['Date'] = pd.to_datetime(tweets['Date'], utc=True).dt.normalize()
+        print(self.stock_data["Date"].dtype, tweets['Date'].dtype)
 
-
-        return tweets, spx_ema, stock_ema
+        self.stock_data = pd.merge(self.stock_data, tweets, on="Date", how="left")
+        self.stock_data.to_csv(f"{self.processed_path}/{stock}_ema.csv", index=False)
+        return self.stock_data
 
 
