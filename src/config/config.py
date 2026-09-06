@@ -15,10 +15,11 @@ load_dotenv(dotenv_path=env_path)
 @dataclass
 class BacktestConfig:
     tweet_data_path = Path(os.getenv("TWEET_DATA_PATH", "data/raw/raw_tweets.csv"))
-    tweet_parsed_path = Path(os.getenv("TWEET_PARSED_PATH", "data/processed/tweets/parsed_tweets.csv"))
+    tweet_parsed_path = Path(os.getenv("TWEET_PARSED_PATH", "data/processed/tweets/parsed_tweets.pkl"))
     stock_data_path = Path(os.getenv("STOCK_DATA_PATH", "data/processed/stocks"))
     spy = Path(os.getenv("SPY_DATA_PATH", "data/stocks/spy_holdings.csv"))
     model_output_path = Path(os.getenv("MODEL_OUTPUT_PATH", "models/trained"))
+    knn_neighbors = int(os.getenv("KNN_NEIGHBORS", "5"))
     log_level = os.getenv("LOG_LEVEL", "INFO")
     test_size = float(os.getenv("TEST_SIZE", "0.2"))
     random_state = int(os.getenv("RANDOM_STATE", "42"))

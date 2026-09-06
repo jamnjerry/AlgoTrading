@@ -7,14 +7,15 @@ Grab sector, beta and ema from a general baskets of Companies from 2025-08-01 to
 
 
 Model a linnear regression algorithm to predict which sectors are affected
-
+Target = Sector
+Feature = triggers
 
 
 Model knn algorithm to predict the average of cluster of probable closing prices the next day within the sector
 (beta->companies involved)
 
 Target = "Close"
-Features = 
+Features = sector,ema_10,sentiment,triggers
 
 create order sheet with a take profit of 40% of that closing price and stop loss of 20% of current price
 
