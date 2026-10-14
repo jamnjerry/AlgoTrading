@@ -105,7 +105,7 @@ class DataIngestion:
         print(f"Loading data for {stock}")
         self.stock_data = yf.Ticker(stock).history(start=self.Config.start_date, end=self.Config.end_date)
         self.stock_data.reset_index(inplace=True)
-        self.stock_data["Date"] = pd.to_datetime(self.stock_data["Date"], utc=True).dt.normalize().dt.date
+        self.stock_data["Date"] = pd.to_datetime(self.stock_data["Date"], utc=True).dt.normalize()
         
         if 'sector' in yf.Ticker(stock).info.keys():
             sector = yf.Ticker(stock).info['sector']
@@ -120,20 +120,17 @@ class DataIngestion:
 
         tweets = pd.read_pickle(config.load_config().tweet_parsed_path)
 
-        tweets['Date'] = pd.to_datetime(tweets['Date'], utc=True).dt.normalize().dt.date
+        tweets['Date'] = pd.to_datetime(tweets['Date'], utc=True).dt.normalize()
 
-        # tweets['sentiment'] = tweets['sentiment'].apply(
-        # lambda x: x.split("([")[1].split("],")[0].split(", ")
-        # )
-        # tweets['triggers'] = tweets['triggers'].apply(
-        #     lambda x: re.findall(r'[a-zA-Z]+', x) if isinstance(x, str) else []
-        # )
+        tweets['triggers'] = tweets['triggers'].apply(lambda x: [item for sublist in x for item in sublist])
+        tweets['sentiment'] = tweets['sentiment'].apply(lambda x: x[0] if isinstance(x, list) and len(x) > 0 else {'negative': 0.0, 'neutral': 1.0, 'positive': 0.0})
 
-        
-        print(tweets.head(20))
+        tweets = tweets.groupby('Date').agg(list).reset_index()
+        print("Tweets:", tweets.head(20))
         
 
         self.stock_data = pd.merge(self.stock_data, tweets, on="Date", how="left")
+        print(self.stock_data.head(20))
         self.stock_data.to_pickle(f"{self.processed_path}/{stock}_ema.pkl")
         return self.stock_data
 

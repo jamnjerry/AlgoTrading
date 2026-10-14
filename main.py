@@ -27,33 +27,32 @@ def main() -> None:
 
     dataingestion = DataIngestion(config)
     # print(config.spy)
-    tweet_data = dataingestion.load_tweets()
-    spy = pd.read_csv(config.spy)
-    for ticker in spy["Ticker"]:
-        dataingestion.load_stock_data(ticker)
+    # tweet_data = dataingestion.load_tweets()
+    # spy = pd.read_csv(config.spy)
+    # for ticker in spy["Ticker"]:
+    #     dataingestion.load_stock_data(ticker)
     # spx = dataingestion.load_spx_data()
     
 
     # 1. Get path names for all files ending in .csv inside the folder
-    # csv_files = glob.glob(f"{config.stock_data_path}/*.csv")
+    csv_files = glob.glob(f"{config.stock_data_path}/*.pkl")
 
     # 2. Read each file into a list of DataFrames
-    # df_list = [pd.read_csv(str(config.stock_data_path) +
-    #                         "/" + filename.split("stocks\\")[1]) for filename in csv_files]
+    df_list = [pd.read_pickle(str(config.stock_data_path) +
+                            "/" + filename.split("stocks\\")[1]) for filename in csv_files]
 
-    # for stock in df_list:
-    #     if stock.empty:
-    #         print("Empty DataFrame, skipping...")
-    #         continue
 
-    #     engineer = FeatureEngineer(config)
-    #     features_lin, labels_lin = engineer.fit_transform(stock, alg="linear")
-    #     features_knn, labels_knn = engineer.fit_transform(stock, alg="knn")
+    # df_list = pd.concat(df_list, ignore_index=True).groupby('Date').agg(list).reset_index()
 
-    #     lin_trainer = ModelTrainer(config, model="linear")
-    #     linear_metrics = lin_trainer.train_and_evaluate(features_lin, labels_lin)
-    #     knn_trainer = ModelTrainer(config, model="knn")
-    #     knn_metrics = knn_trainer.train_and_evaluate(features_knn, labels_knn)
+    
+    for stock in df_list:
+        if not stock.empty:
+            print("STOCK", stock)
+            engineer = FeatureEngineer(config)
+            features, labels = engineer.fit_transform(stock)
+
+            histgb_trainer = ModelTrainer(config, model='histgb', name=stock["name"][0])
+            histgb_metrics = histgb_trainer.train_and_evaluate(features, labels, stock)
 
     # logger.info("Model metrics: %s", metrics)
 

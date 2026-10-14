@@ -6,10 +6,6 @@ Grab spx 10 day ema from 2025-08-01 to 2026-01-01*
 Grab sector, beta and ema from a general baskets of Companies from 2025-08-01 to 2026-01-01*
 
 
-Model a linnear regression algorithm to predict which sectors are affected
-Target = Sector
-Feature = triggers
-
 
 Model knn algorithm to predict the average of cluster of probable closing prices the next day within the sector
 (beta->companies involved)

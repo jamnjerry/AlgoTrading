@@ -1,70 +1,86 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Tuple
 import pandas as pd
-from sklearn.preprocessing import StandardScaler, MultiLabelBinarizer
-import datetime
 import numpy as np
-import ast
-
+from sklearn.preprocessing import StandardScaler, MultiLabelBinarizer, OneHotEncoder
 from config import config
-
-
 
 
 @dataclass
 class FeatureEngineer:
     config: config
-    scaler: StandardScaler = StandardScaler()
-    mlb: MultiLabelBinarizer = MultiLabelBinarizer()
+    scaler: StandardScaler = field(default_factory=StandardScaler)
+    mlb: MultiLabelBinarizer = field(default_factory=MultiLabelBinarizer)
+    ohe: OneHotEncoder = field(default_factory=lambda: OneHotEncoder(sparse_output=False, handle_unknown='ignore'))
 
-    def fit_transform(self, df: pd.DataFrame, alg) -> Tuple[pd.DataFrame, pd.Series]:
+    def flatten_dicts(self, dict_list):
+        if not dict_list or not isinstance(dict_list, list):
+            dict_list = [{'negative': 0.0, 'neutral': 1.0, 'positive': 0.0}]
+        row = {}
+        for i, d in enumerate(dict_list):
+            for k, v in d.items():
+                row[f"{k}_{i}"] = v
+        return row
 
-        print([type(x) for x in df['sentiment'].head(20)])
-        sentiment_expanded = pd.DataFrame(
-                        df["sentiment"].to_list(),
-                        columns=["sentiment"],
-                        index=df.index,
-                    )
-        print("Sentiment Expanded:", sentiment_expanded.head(20))
+    def flatten_triggers(self, trigger_list):
+        if isinstance(trigger_list, list):
+            trigger_list = [['no_trigger'] if isinstance(x, float) or len(x) == 0 else x for x in trigger_list]
+            return [item for sublist in trigger_list for item in sublist]
+        return ['no_triggers']
 
-        if alg == "linear":
-            df['triggers'] = df['triggers'].apply(lambda x: x if isinstance(x, list) else ['no_trigger'])
+    def _process_features(self, df: pd.DataFrame, is_fit: bool = True) -> pd.DataFrame:
+        # 1. Process sentiment dictionaries into a DataFrame
+        sentiment_dicts = df["sentiment"].apply(self.flatten_dicts)
+        sentiment_df = pd.DataFrame(sentiment_dicts.tolist(), index=df.index)
+
+        # 2. Process triggers using MultiLabelBinarizer
+        triggers_list = df["triggers"].apply(self.flatten_triggers)
+        if is_fit:
+            triggers_array = self.mlb.fit_transform(triggers_list)
+        else:
+            triggers_array = self.mlb.transform(triggers_list)
             
-            trigger_encoded = pd.DataFrame(
-                        self.mlb.fit_transform(df["triggers"]),
-                        columns=self.mlb.classes_,
-                        index=df.index,
-                    )
-            df["Target"] = df["sector"]
-    
-            X_scaled = pd.concat([trigger_encoded, sentiment_expanded], axis=1)
+        triggers_df = pd.DataFrame(
+            triggers_array, 
+            columns=[f"trigger_{c}" for c in self.mlb.classes_], 
+            index=df.index
+        )
 
-        
-        if alg == "knn":
-            df["Target"] = df["Close"].shift(-2)
-            df['triggers'] = df['triggers'].apply(lambda x: len(",".join([l for l in x if isinstance(l, str)])) 
-                                                  if isinstance(x, list) else 0)
+        # 3. Process sector using OneHotEncoder
+        if is_fit:
+            sector_array = self.ohe.fit_transform(df[["sector"]])
+        else:
+            sector_array = self.ohe.transform(df[["sector"]])
+            
+        sector_df = pd.DataFrame(
+            sector_array, 
+            columns=self.ohe.get_feature_names_out(["sector"]), 
+            index=df.index
+        )
 
-            X_scaled = pd.concat([df['triggers'], sentiment_expanded], axis=1)
+        # Combine all processed features into a single feature matrix
+        return pd.concat([sentiment_df, triggers_df, sector_df], axis=1)
 
-        if "Target" not in df.columns:
-                    raise ValueError("Dataset must include a 'target' column")
-                                    
+    def fit_transform(self, df: pd.DataFrame) -> Tuple[pd.DataFrame, pd.Series]:
+        df = df.copy()
+
+        # Generate engineered feature matrix
+        X = self._process_features(df, is_fit=True)
+
+        # Create Target (shifting Close price)
+        df["Target"] = df["Close"].shift(-2)
+        if "Target" not in df.columns or df["Target"].isnull().all():
+            raise ValueError("Dataset must include a valid 'Target' column after shifting.")
+
         y = df["Target"]
-            # print("X", X)
 
+        # Align X and y by dropping rows where Target is NaN due to shifting
+        valid_idx = y.notna()
+        X = X.loc[valid_idx]
+        y = y.loc[valid_idx]
 
-        # df = df.dropna().reset_index(drop=True)
-        # print(df)
-        
-
-        
-        return X_scaled, y
+        return X, y
 
     def transform(self, df: pd.DataFrame) -> pd.DataFrame:
-        X = df.drop(columns=["Target"], errors="ignore")
-        return pd.DataFrame(
-            self.mlb.transform(X),
-            columns=X.columns,
-            index=X.index,
-        )
+        df = df.copy()
+        return self._process_features(df, is_fit=False)

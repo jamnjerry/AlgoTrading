@@ -7,6 +7,8 @@ from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.neighbors import KNeighborsRegressor
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score, mean_squared_error, r2_score, classification_report
+from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
+from sklearn.pipeline import Pipeline
 
 from config import config
 
@@ -15,15 +17,16 @@ from config import config
 class ModelTrainer:
     config: config
     model: str
+    name: str
 
     def __post_init__(self) -> None:
         if self.model == "linear":
             self.model = LogisticRegression(multi_class="multinomial", solver="lbfgs", max_iter=1000)
-        elif self.model == "knn":
-            self.model = KNeighborsRegressor(n_neighbors=self.config.knn_neighbors)
-                
+        elif self.model == "histgb":
+            self.model = HistGradientBoostingRegressor()
 
-    def train_and_evaluate(self, X: pd.DataFrame, y: pd.Series) -> Dict[str, Any]:
+    def train_and_evaluate(self, X: pd.DataFrame, y: pd.Series, stock) -> Dict[str, Any]:
+        print(X)
         X_train, X_test, y_train, y_test = train_test_split(
             X, y, test_size=self.config.test_size, random_state=self.config.random_state, shuffle=False
         )
@@ -38,7 +41,7 @@ class ModelTrainer:
         print("Y PRED", y_pred)
 
         results[self.model.__class__.__name__] = self._evaluate(self.model, X_test, y_test, y_pred)
-        self._save_model(self.model, self.model.__class__.__name__)
+        self._save_model(self.model, self.name)
 
         return results
 
