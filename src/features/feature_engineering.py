@@ -67,6 +67,7 @@ class FeatureEngineer:
 
         # Generate engineered feature matrix
         X = self._process_features(df, is_fit=True)
+        X = pd.concat([X, df['ticker']])
 
         # Create Target (shifting Close price)
         df["Target"] = df["Close"].shift(-2)

@@ -25,7 +25,8 @@ class ModelTrainer:
             self.model = HistGradientBoostingRegressor()
 
     def train_and_evaluate(self, X: pd.DataFrame, y: pd.Series, stock) -> Dict[str, Any]:
-        print(X)
+        ticker = X["ticker"].iloc[0] if "ticker" in X.columns else "Unknown"
+        X = X.drop(columns=["ticker"], errors="ignore")  # Drop ticker column if present
         X_train, X_test, y_train, y_test = train_test_split(
             X, y, test_size=self.config.test_size, random_state=self.config.random_state, shuffle=False
         )
@@ -40,7 +41,7 @@ class ModelTrainer:
         print("Y PRED", y_pred)
 
         results[self.model.__class__.__name__] = self._evaluate(self.model, X_test, y_test, y_pred)
-        self._save_model(self.model, self.name)
+        self._save_model(self.model, ticker)
 
         return results
 
