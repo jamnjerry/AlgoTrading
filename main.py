@@ -25,7 +25,7 @@ def main() -> None:
     # logger = configure_logger(config)
     # logger.info("Starting MemeCoinTrading application")
 
-    dataingestion = DataIngestion(config)
+    # dataingestion = DataIngestion(config)
     # print(config.spy)
     # tweet_data = dataingestion.load_tweets()
     # spy = pd.read_csv(config.spy)
@@ -34,7 +34,7 @@ def main() -> None:
     # spx = dataingestion.load_spx_data()
     
 
-    # 1. Get path names for all files ending in .csv inside the folder
+    # 1. Get path names for all files ending in .pkl inside the folder
     csv_files = glob.glob(f"{config.stock_data_path}/*.pkl")
 
     # 2. Read each file into a list of DataFrames
@@ -45,14 +45,14 @@ def main() -> None:
     # df_list = pd.concat(df_list, ignore_index=True).groupby('Date').agg(list).reset_index()
 
     
-    for stock in df_list:
-        if not stock.empty:
-            print("STOCK", stock)
-            engineer = FeatureEngineer(config)
-            features, labels = engineer.fit_transform(stock)
+    # for stock in df_list:
+    #     if not stock.empty:
+    #         print("STOCK", stock)
+    #         engineer = FeatureEngineer(config)
+    #         features, labels = engineer.fit_transform(stock)
 
-            histgb_trainer = ModelTrainer(config, model='histgb', name=stock["name"][0])
-            histgb_metrics = histgb_trainer.train_and_evaluate(features, labels, stock)
+    #         histgb_trainer = ModelTrainer(config, model='histgb', name=stock["name"][0])
+    #         histgb_metrics = histgb_trainer.train_and_evaluate(features, labels)
 
     # logger.info("Model metrics: %s", metrics)
 
