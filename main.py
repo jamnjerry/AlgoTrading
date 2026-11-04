@@ -45,14 +45,14 @@ def main() -> None:
     # df_list = pd.concat(df_list, ignore_index=True).groupby('Date').agg(list).reset_index()
 
     
-    # for stock in df_list:
-    #     if not stock.empty:
-    #         print("STOCK", stock)
-    #         engineer = FeatureEngineer(config)
-    #         features, labels = engineer.fit_transform(stock)
+    for stock in df_list:
+        if not stock.empty:
+            print("STOCK", stock)
+            engineer = FeatureEngineer(config)
+            features, labels = engineer.fit_transform(stock)
 
-    #         histgb_trainer = ModelTrainer(config, model='histgb', name=stock["name"][0])
-    #         histgb_metrics = histgb_trainer.train_and_evaluate(features, labels)
+            histgb_trainer = ModelTrainer(config, model='histgb', name=stock["name"][0])
+            histgb_metrics = histgb_trainer.train_and_evaluate(features, labels)
 
     # logger.info("Model metrics: %s", metrics)
 
