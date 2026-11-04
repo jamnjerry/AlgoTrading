@@ -63,6 +63,7 @@ class FeatureEngineer:
 
     def fit_transform(self, df: pd.DataFrame) -> Tuple[pd.DataFrame, pd.Series]:
         df = df.copy()
+        stock_ticker = df["ticker"].iloc[0] if "ticker" in df.columns else "Unknown"
 
         # Generate engineered feature matrix
         X = self._process_features(df, is_fit=True)
@@ -78,6 +79,12 @@ class FeatureEngineer:
         valid_idx = y.notna()
         X = X.loc[valid_idx]
         y = y.loc[valid_idx]
+
+        y_pred = None
+
+        df_pred = pd.concat([df['ticker'], X, y_pred], axis=1)
+
+        pd.to_pickle(df_pred, self.config.stock_trans_path / f"{stock_ticker}.pkl")
 
         return X, y
 

@@ -17,7 +17,6 @@ from config import config
 class ModelTrainer:
     config: config
     model: str
-    name: str
 
     def __post_init__(self) -> None:
         if self.model == "linear":

@@ -17,6 +17,7 @@ class BacktestConfig:
     tweet_data_path = Path(os.getenv("TWEET_DATA_PATH", "data/raw/raw_tweets.csv"))
     tweet_parsed_path = Path(os.getenv("TWEET_PARSED_PATH", "data/processed/tweets/parsed_tweets.pkl"))
     stock_data_path = Path(os.getenv("STOCK_DATA_PATH", "data/processed/stocks"))
+    stock_trans_path = Path(os.getenv("STOCK_TRANS_PATH", "data/transformed/stocks"))
     spy = Path(os.getenv("SPY_DATA_PATH", "data/stocks/spy_holdings.csv"))
     model_output_path = Path(os.getenv("MODEL_OUTPUT_PATH", "models/trained"))
     knn_neighbors = int(os.getenv("KNN_NEIGHBORS", "5"))
