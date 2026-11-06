@@ -12,7 +12,7 @@ from src.data.dataingestion import DataIngestion
 from src.features.feature_engineering import FeatureEngineer
 from src.ml.modeling import ModelTrainer
 # from src.strategies.signal_generator import SignalGenerator
-# from src.backtesting.backtester import Backtester
+from src.backtesting.backtester import Backtester
 # from src.execution.executor import ExecutionEngine
 # from src.risk.risk_manager import RiskManager
 # from src.utils.logger import configure_logger
@@ -51,7 +51,7 @@ def main() -> None:
             engineer = FeatureEngineer(config)
             features, labels = engineer.fit_transform(stock)
 
-            histgb_trainer = ModelTrainer(config, model='histgb', name=stock["name"][0])
+            histgb_trainer = ModelTrainer(config, model='histgb')
             histgb_metrics = histgb_trainer.train_and_evaluate(features, labels)
 
     # logger.info("Model metrics: %s", metrics)
@@ -59,8 +59,8 @@ def main() -> None:
     # strategy = SignalGenerator(config)
     # signals = strategy.generate_signals(features)
 
-    # backtester = Backtester(config)
-    # backtest_report = backtester.run(signals)
+    backtester = Backtester(config)
+    backtest_report = backtester.run(features)
     # logger.info("Backtest results: %s", backtest_report)
 
     # executor = ExecutionEngine(config)

@@ -30,6 +30,7 @@ class FeatureEngineer:
 
     def _process_features(self, df: pd.DataFrame, is_fit: bool = True) -> pd.DataFrame:
         # 1. Process sentiment dictionaries into a DataFrame
+        tickers = df["ticker"] if "ticker" in df.columns else ["FIS"] * len(df)
         sentiment_dicts = df["sentiment"].apply(self.flatten_dicts)
         sentiment_df = pd.DataFrame(sentiment_dicts.tolist(), index=df.index)
 
@@ -58,8 +59,10 @@ class FeatureEngineer:
             index=df.index
         )
 
+        ticker_df = pd.DataFrame(tickers, columns=["ticker"], index=df.index)
+
         # Combine all processed features into a single feature matrix
-        return pd.concat([sentiment_df, triggers_df, sector_df], axis=1)
+        return pd.concat([ticker_df,sentiment_df, triggers_df, sector_df], axis=1)
 
     def fit_transform(self, df: pd.DataFrame) -> Tuple[pd.DataFrame, pd.Series]:
         df = df.copy()
@@ -67,7 +70,6 @@ class FeatureEngineer:
 
         # Generate engineered feature matrix
         X = self._process_features(df, is_fit=True)
-        X = pd.concat([X, df['ticker']])
 
         # Create Target (shifting Close price)
         df["Target"] = df["Close"].shift(-2)
@@ -81,9 +83,8 @@ class FeatureEngineer:
         X = X.loc[valid_idx]
         y = y.loc[valid_idx]
 
-        y_pred = None
 
-        df_pred = pd.concat([df['ticker'], X, y_pred], axis=1)
+        df_pred = pd.concat([X, y], axis=1)
 
         pd.to_pickle(df_pred, self.config.stock_trans_path / f"{stock_ticker}.pkl")
 

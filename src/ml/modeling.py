@@ -24,9 +24,10 @@ class ModelTrainer:
         elif self.model == "histgb":
             self.model = HistGradientBoostingRegressor()
 
-    def train_and_evaluate(self, X: pd.DataFrame, y: pd.Series, stock) -> Dict[str, Any]:
+    def train_and_evaluate(self, X: pd.DataFrame, y: pd.Series) -> Dict[str, Any]:
         ticker = X["ticker"].iloc[0] if "ticker" in X.columns else "Unknown"
-        X = X.drop(columns=["ticker"], errors="ignore")  # Drop ticker column if present
+        X = X.drop(columns=["ticker"], errors="ignore")  # Drop ticker column if it exists
+        
         X_train, X_test, y_train, y_test = train_test_split(
             X, y, test_size=self.config.test_size, random_state=self.config.random_state, shuffle=False
         )
