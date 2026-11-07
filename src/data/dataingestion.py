@@ -16,7 +16,6 @@ from config import config
 
 @dataclass
 class DataIngestion:
-    Config: config
     spy = pd.read_csv(config.load_config().spy)
     processed_path = str(config.load_config().stock_data_path)
     raw_path = str(config.load_config().tweet_data_path)
@@ -27,7 +26,7 @@ class DataIngestion:
     sentiment_analyzer = AutoModelForSequenceClassification.from_pretrained(MODEL)
     tokenizer = AutoTokenizer.from_pretrained(MODEL)
     
-
+    Config = config.load_config()
 
     def load_tweets(self):
         # take tweets, remove everything except the text and date columns, and return a dataframe

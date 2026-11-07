@@ -1,6 +1,7 @@
 from pathlib import Path
 import sys
 from dataclasses import dataclass
+import joblib
 import pandas as pd
 import glob
 
@@ -45,22 +46,37 @@ def main() -> None:
     # df_list = pd.concat(df_list, ignore_index=True).groupby('Date').agg(list).reset_index()
 
     
-    for stock in df_list:
-        if not stock.empty:
-            print("STOCK", stock)
-            engineer = FeatureEngineer(config)
-            features, labels = engineer.fit_transform(stock)
+    # for stock in df_list:
+    #     if not stock.empty:
+    #         print("STOCK", stock)
+    #         engineer = FeatureEngineer(config)
+    #         features, labels = engineer.fit_transform(stock)
 
-            histgb_trainer = ModelTrainer(config, model='histgb')
-            histgb_metrics = histgb_trainer.train_and_evaluate(features, labels)
+    #         histgb_trainer = ModelTrainer(config, model='histgb')
+    #         histgb_metrics = histgb_trainer.train_and_evaluate(features, labels)
+
+    stock_files = glob.glob(f"{config.stock_trans_path}/*.pkl")
+    
+    # 2. Read each file into a list of DataFrames
+    stock_list = [pd.read_pickle(str(config.stock_trans_path) +
+                            "/" + filename.split("stocks\\")[1]) for filename in stock_files]
+
+    for st in  stock_list:
+        if not st.empty:
+            print("STOCK", st)
+
+            ticker = st["ticker"].iloc[0] if "ticker" in st.columns else "FIS"
+            model = joblib.load(config.model_output_path / f"{ticker}.joblib")
+
+            backtester = Backtester()
+            backtest_report = backtester.run(model,st)
 
     # logger.info("Model metrics: %s", metrics)
 
     # strategy = SignalGenerator(config)
     # signals = strategy.generate_signals(features)
 
-    backtester = Backtester(config)
-    backtest_report = backtester.run(features)
+    
     # logger.info("Backtest results: %s", backtest_report)
 
     # executor = ExecutionEngine(config)
