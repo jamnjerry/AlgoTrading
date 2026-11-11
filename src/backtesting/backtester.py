@@ -40,6 +40,7 @@ class Backtester:
     
             # Ensure 'Close' column exists and drop NaNs
             data = data[["Close"]].dropna().copy()
+
             # Grab the last 20% of rows cleanly
     
             data = data.tail(int(len(data) * 0.2)).copy()
@@ -52,7 +53,7 @@ class Backtester:
         # Generate trading signals: 1 for long (buy), 0 for cash (flat)
         data["Signal"] = 0
         data.loc[
-            data["predictions"] > data["Close"], "Signal"
+            data["predictions"] > 0, "Signal"
         ] = 1
 
         # # Shift signals by 1 day to prevent look-ahead bias
@@ -79,62 +80,67 @@ class Backtester:
             1 + data["Market_Return"].fillna(0)
         ).cumprod()
 
-        print("DATA", data)
+        
         print("Backtest completed.")
 
-        return self.data
+        data['ticker'] = stock_ticker
 
-#     def calculate_metrics(self) -> dict:
-#         """Calculates key performance metrics."""
-#         portfolio_values = self.data["Portfolio_Value"]
-#         total_return = (
-#             portfolio_values.iloc[-1] - self.initial_capital
-#         ) / self.initial_capital
+        print("DATA", data)
 
-#         strategy_returns = self.data["Strategy_Return"].dropna()
-#         sharpe_ratio = (
-#             np.sqrt(252) * strategy_returns.mean() / strategy_returns.std()
-#             if strategy_returns.std() != 0
-#             else 0
-#         )
+        return data
 
-#         rolling_max = portfolio_values.cummax()
-#         drawdown = (portfolio_values - rolling_max) / rolling_max
-#         max_drawdown = drawdown.min()
+    def calculate_metrics(self, data) -> dict:
+        """Calculates key performance metrics."""
+        portfolio_values = data["Portfolio_Value"]
+        total_return = (
+            portfolio_values.iloc[-1] - self.initial_capital
+        ) / self.initial_capital
 
-#         return {
-#             "Initial Capital": self.initial_capital,
-#             "Final Portfolio Value": portfolio_values.iloc[-1],
-#             "Total Return (%)": total_return * 100,
-#             "Sharpe Ratio": sharpe_ratio,
-#             "Max Drawdown (%)": max_drawdown * 100,
-#         }
+        strategy_returns = data["Strategy_Return"].dropna()
+        sharpe_ratio = (
+            np.sqrt(252) * strategy_returns.mean() / strategy_returns.std()
+            if strategy_returns.std() != 0
+            else 0
+        )
 
-#     def plot_results(self):
-#         """Plots the equity curve against the buy-and-hold benchmark."""
-#         plt.figure(figsize=(12, 6))
-#         plt.plot(
-#             self.data.index,
-#             self.data["Portfolio_Value"],
-#             label="SMA Strategy",
-#             color="blue",
-#             linewidth=1.5,
-#         )
-#         plt.plot(
-#             self.data.index,
-#             self.data["Buy_And_Hold"],
-#             label="Buy & Hold Benchmark",
-#             color="orange",
-#             linestyle="--",
-#             linewidth=1.2,
-#         )
-#         plt.title(f"Backtest Results: SMA Crossover ({ticker})", fontsize=14)
-#         plt.xlabel("Date", fontsize=12)
-#         plt.ylabel("Portfolio Value ($)", fontsize=12)
-#         plt.legend(loc="upper left")
-#         plt.grid(True, linestyle=":", alpha=0.6)
-#         plt.tight_layout()
-#         plt.show()
+        maxim = portfolio_values.cummax()
+        drawdown = (portfolio_values - maxim) / maxim
+        max_drawdown = drawdown.min()
+
+        return {
+            "Initial Capital": self.initial_capital,
+            "Final Portfolio Value": portfolio_values.iloc[-1],
+            "Total Return (%)": total_return * 100,
+            "Sharpe Ratio": sharpe_ratio,
+            "Max Drawdown (%)": max_drawdown * 100,
+        }
+
+    def plot_results(self, data):
+        ticker = data['ticker'].iloc[0] if 'ticker' in data.columns else 'FIS'
+        """Plots the equity curve against the buy-and-hold benchmark."""
+        plt.figure(figsize=(12, 6))
+        plt.plot(
+            data.index,
+            data["Portfolio_Value"],
+            label="Trump Tweets Strategy",
+            color="blue",
+            linewidth=1.5,
+        )
+        plt.plot(
+            data.index,
+            data["Buy_And_Hold"],
+            label="Buy & Hold Benchmark",
+            color="orange",
+            linestyle="--",
+            linewidth=1.2,
+        )
+        plt.title(f"Backtest Results: Trump Tweets HistGib ({ticker})", fontsize=14)
+        plt.xlabel("Date", fontsize=12)
+        plt.ylabel("Portfolio Value ($)", fontsize=12)
+        plt.legend(loc="upper left")
+        plt.grid(True, linestyle=":", alpha=0.6)
+        plt.tight_layout()
+        plt.savefig(self.Config.plot_path / f"{ticker}_backtest.png", dpi=300)
 
 
 # # --- Execution ---

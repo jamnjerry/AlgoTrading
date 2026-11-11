@@ -71,8 +71,8 @@ class FeatureEngineer:
         # Generate engineered feature matrix
         X = self._process_features(df, is_fit=True)
 
-        # Create Target (shifting Close price)
-        df["Target"] = df["Close"].shift(-2)
+        # Create Target (get the percentage change in Close price over 2 days)
+        df["Target"] = df["Close"].pct_change(periods=2)
         if "Target" not in df.columns or df["Target"].isnull().all():
             raise ValueError("Dataset must include a valid 'Target' column after shifting.")
 

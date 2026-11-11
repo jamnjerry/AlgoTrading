@@ -24,14 +24,13 @@ def main() -> None:
 
 
     # logger = configure_logger(config)
-    # logger.info("Starting MemeCoinTrading application")
+    # logger.info("Starting Trump Tweet Analysis Application")
 
-    # dataingestion = DataIngestion(config)
-    # print(config.spy)
+    dataingestion = DataIngestion()
     # tweet_data = dataingestion.load_tweets()
-    # spy = pd.read_csv(config.spy)
-    # for ticker in spy["Ticker"]:
-    #     dataingestion.load_stock_data(ticker)
+    tickers = pd.read_csv(config.tickers)
+    for ticker in tickers["Ticker"]:
+        dataingestion.load_stock_data(ticker)
     # spx = dataingestion.load_spx_data()
     
 
@@ -46,14 +45,14 @@ def main() -> None:
     # df_list = pd.concat(df_list, ignore_index=True).groupby('Date').agg(list).reset_index()
 
     
-    # for stock in df_list:
-    #     if not stock.empty:
-    #         print("STOCK", stock)
-    #         engineer = FeatureEngineer(config)
-    #         features, labels = engineer.fit_transform(stock)
+    for stock in df_list:
+        if not stock.empty:
+            print("STOCK", stock)
+            engineer = FeatureEngineer(config)
+            features, labels = engineer.fit_transform(stock)
 
-    #         histgb_trainer = ModelTrainer(config, model='histgb')
-    #         histgb_metrics = histgb_trainer.train_and_evaluate(features, labels)
+            histgb_trainer = ModelTrainer(config, model='histgb')
+            histgb_metrics = histgb_trainer.train_and_evaluate(features, labels)
 
     stock_files = glob.glob(f"{config.stock_trans_path}/*.pkl")
     
@@ -69,7 +68,9 @@ def main() -> None:
             model = joblib.load(config.model_output_path / f"{ticker}.joblib")
 
             backtester = Backtester()
-            backtest_report = backtester.run(model,st)
+            backtest_results = backtester.run(model,st)
+            backtest_metrics = backtester.calculate_metrics(backtest_results)
+            backtester.plot_results(backtest_results)
 
     # logger.info("Model metrics: %s", metrics)
 

@@ -1,0 +1,24 @@
+Ticker,Company,Category
+NVDA,NVIDIA Corporation,Hardware & Semiconductors
+AMD,Advanced Micro Devices Inc.,Hardware & Semiconductors
+AVGO,Broadcom Inc.,Hardware & Semiconductors
+TSM,Taiwan Semiconductor Manufacturing Co.,Hardware & Semiconductors
+ASML,ASML Holding N.V.,Hardware & Semiconductors
+MSFT,Microsoft Corporation,Cloud & Hyperscalers
+GOOGL,Alphabet Inc.,Cloud & Hyperscalers
+AMZN,Amazon.com Inc.,Cloud & Hyperscalers
+META,Meta Platforms Inc.,Cloud & Hyperscalers
+PLTR,Palantir Technologies Inc.,Enterprise Software & Defense AI
+CRM,Salesforce Inc.,Enterprise Software & Applications
+NOW,ServiceNow Inc.,Enterprise Software & Applications
+ADBE,Adobe Inc.,Enterprise Software & Applications
+SNOW,Snowflake Inc.,AI Infrastructure & Data
+MDB,MongoDB Inc.,AI Infrastructure & Data
+ANET,Arista Networks Inc.,AI Infrastructure & Data
+SMCI,Super Micro Computer Inc.,AI Infrastructure & Data
+AVAV,AeroVironment Inc.,Aerospace & Defense Autonomy
+KTOS,Kratos Defense & Security,Aerospace & Defense Autonomy
+RCAT,Red Cat Holdings Inc.,Aerospace & Defense Autonomy
+LMT,Lockheed Martin Corporation,Aerospace & Defense Autonomy
+RTX,RTX Corporation,Aerospace & Defense Autonomy
+GD,General Dynamics Corp.,Aerospace & Defense Autonomy
